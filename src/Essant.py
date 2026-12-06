@@ -6,13 +6,18 @@ from EssantErrors import ErrorHandler
 from EssantScanner import Scanner
 from EssantParser import Parser
 from EssantEvaluator import Evaluator
+from EssantAST import Var, Block, Print, Variable, Binary, Literal, Expression, Assign
 
 
 # The interpreter
 class Essant:
     def __init__(self):
         # Create an error handler for essant
-        self.error_handler = ErrorHandler()
+        error_handler = ErrorHandler()
+        self.error_handler = error_handler
+
+        #We create the evaluator here so it doesn't create a new environment (and wipe our current stored variables) every time we run the program.
+        self.evaluator = Evaluator(error_handler)
 
     #Giving Essant a file in the command line
     def run_file(self, path):
@@ -62,16 +67,14 @@ class Essant:
         parser = Parser(tokens)
         statements = parser.parse()
 
+
         #If we detect an error, stop the program
         if self.error_handler.has_error:
             return
-
-        #Give the AST to the evaluator so it may evaluate
-        evaluator = Evaluator(self.error_handler)
         
         #execute each statement one by one
         for statement in statements:
-            evaluator.execute(statement)
+            self.evaluator.execute(statement)
 
             #Remember to handle any errors during runtime
             if self.error_handler.has_error:

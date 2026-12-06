@@ -2,7 +2,7 @@
 
 
 #Import neccasary classes
-from EssantAST import Literal, Unary, Binary, Grouping, Expression, Print
+from EssantAST import Literal, Unary, Binary, Grouping, Expression, Print, Variable, Var, Assign, Block
 from EssantErrors import ErrorHandler
 
 
@@ -30,7 +30,8 @@ class Parser:
 
             try:
 
-                statement = self.statement()
+                #Checks to see if the current statement is declaring any variables
+                statement = self.declaration_check()
 
                 if statement is not None:
                     statements.append(statement)
@@ -50,6 +51,9 @@ class Parser:
 
         if self.match("PRINT"):
             return self.print_statement()
+
+        if self.match("LEFT_BRACE"):
+            return self.block_statement()
 
         return self.expression_statement()
 
@@ -74,9 +78,80 @@ class Parser:
         return Print(expression)
 
 
-    #Method for handling expressions. Expression -> equality
+    #Handles how block statements are parsed.
+    def block_statement(self):
+
+        #Create an empty list
+        statements = []
+
+        # Until we encounter a right brace or are at the final token, keep appending statements to add to the block
+        while not self.check("RIGHT_BRACE") and not self.last_token():
+            statements.append(self.declaration_check())
+
+        #Use up the right brace token
+        self.consume("RIGHT_BRACE", "Expected } after a block statement")
+
+        #Return a block with all the statements inside.
+        return Block(statements)
+
+
+    #This method checks to see if the current statement declares any variables. 
+    def declaration_check(self):
+
+        #Check the statement for variable declaration, if there is a declaration, call var_declaration().
+        if self.match("VAR"):
+            return self.var_declaration()
+
+
+        #If the statement does not declare a variable, returns a normal statement instead
+        return self.statement()
+
+
+    #The method that actually handles the declaration of variables
+    def var_declaration(self):
+
+        #Get the variables name.
+        name = self.consume("IDENTIFIER", "Expected variable name.")
+
+        #The initali value of the variable, supports variables that have no initial value
+        initializer = None
+
+        # Checks to see if there is already an initializer, if not, the initializer will simply be equal to None.
+        if self.match("EQUAL"):
+            initializer = self.expression()
+
+        #Consume the statement until we detect a semicolon, the character used to end declarations
+        self.consume("SEMICOLON", "Expected semicolon after variable declaration")
+
+        return Var(name, initializer)
+
+
+    #Method for handling expressions. Expression -> assignment
     def expression(self):
-        return self.equality()
+        return self.assignment()
+
+
+    #Method for handling assignments. Assisgnment -> equality
+    def assignment(self):
+
+        #Parses the left side as a regular expression
+        expression = self.equality()
+
+        #Checks if an assignment operator follows said expression
+        if self.match("EQUAL"):
+            equals = self.previous()
+            #This makes it recursive!
+            value = self.assignment()
+
+            #Determines if the expression on the left of the assignment operator is a variable
+            if isinstance(expression, Variable):
+                name = expression.name
+                return Assign(name, value)
+
+            #raises an error if the expression cannot be a variable. For example it prevents this statement: "10 = 20;".
+            raise self.error(equals, "Invalid Assignment Target.")
+
+        return expression
 
 
     #Method for hnadling equality comparisons(== or !=). Equality -> Comparison
@@ -153,6 +228,9 @@ class Parser:
 
         if self.match("NUMBER", "STRING"):
             return Literal(self.previous().literal)
+
+        if self.match("IDENTIFIER"):
+            return Variable(self.previous())
 
         if self.match("LEFT_PAREN"):
             expression = self.expression()

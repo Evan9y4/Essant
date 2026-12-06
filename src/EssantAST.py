@@ -10,6 +10,7 @@ class Expr:
 class Statement:
     pass
 
+
 # Class for Literal values
 class Literal(Expr):
 
@@ -55,7 +56,34 @@ class Print(Statement):
         self.expression = expression
 
 
+# Class for variables as expressions. It 
+class Variable(Expr):
 
+    def __init__(self, name):
+        self.name = name
+
+
+# Class for assigning values to variables
+class Assign(Expr):
+
+    def __init__(self, name, value):
+        self.name = name
+        self.value = value
+
+
+# Class for variables
+class Var(Statement):
+
+    def __init__(self, name, initialize):
+        self.name = name
+        self.initializer = initialize
+
+
+# Class for block statements, not necessary but it just makes things easier.
+class Block(Statement):
+
+    def __init__(self, statements):
+        self.statements = statements
 
 # This is where we actually construct the printer
 class ASTPrinter:

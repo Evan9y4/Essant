@@ -1,0 +1,41 @@
+
+// Tests for common errors
+// Note: essant will throw away other inputs if it detects an error, so in order to test these, comment out all BUT the test you wanna run
+// I've included dashes so you can easily tell where one test begins and another ends
+
+// Define the cat variable, but dog isn't defined!
+//var cat = dog + 37;
+
+
+//print cat;
+
+// Expected output: 
+// ERROR: Undefined variable 'dog'!
+
+
+// -------------------------------
+
+// Define a variable and then define it again (for reassignning a variable, don't include 'var')
+//var bee = 5;
+
+// Define bee again
+//var bee = "buzz";
+
+//print bee;
+
+// Expected output: 
+// ERROR: [Line 22] Variable 'bee' is already declared in this scope!
+
+// ------------------------------------------
+
+// Essant doesn't get a runtime error, I tested it in repl mode and got the correct error message before it prompted for more input.
+
+{
+
+var dog = 4;
+var cat = "meow";
+
+print dog;
+
+// Expected output: 
+// [Line 41] Error at end: Expected } after a block statement

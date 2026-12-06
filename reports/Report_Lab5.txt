@@ -1,0 +1,27 @@
+
+Please note that all the demonstrations you wanted, including example input and output, is discussed in the multiple tests included. This file is just gonna go over some basics and the design choices.
+
+
+Essant now stores defined variables in an environment!
+In order to define a variable, the input is: var [variable name] = [value];
+
+Essant requires variables to be defined with 'var', it won't create variables without var preceeding it.
+Also, the [value] in the example above is completely optional. Variables can be declared with no initial value, Essant will simply set it equal to 'None'
+
+These variables can later be accessed at any time thanks to get 'get()' method!
+
+Accessing them is really straightforward too!
+All you need to do is input the variable name. For example:
+var apple = "red";        (stores a variable 'apple' with the value "red")
+print apple;               (simply typing the variable name will cause Essant to fetch that variable, this line won't print "apple", it will print "red"!)
+
+Essant also supports changing / redefining variables! This pairs well with the fact that initial values are optional.
+Redefining a variable works exactly like declaring a variable without the 'var'. Simply input: [variable name] = [value];
+
+Environments in Essant have one more powerful feature, block statements.
+By using {} Essant will create a new environment (starting with no variables) and it will store it's current environment inside of that new environment!
+(I go more in more detail in the file: "Lab5-Nest.Essant" about how environment nesting works.)
+
+These block statements allow you to define new variables while having access to the old variables. More importantly though, the variables declared in the new environment are only temporary,
+and are kept away from the older ones. This means you can define a variable with the same name as one in an older environment and they will be completely distinct! 
+The variable in the new environment will be used while you are in that environment, but once you leave that environemnt, the older variable in the global environment will still be there, completely unchanged!

@@ -3,14 +3,15 @@
 
 #Import several neccesary classes
 from EssantErrors import ErrorHandler
-from EssantAST import Literal, Unary, Binary, Grouping, Expression, Print
+from EssantAST import Literal, Unary, Binary, Grouping, Expression, Print, Variable, Assign, Var, Block
 from EssantScanner import Token
-
+from EssantEnvironment import Environment, UNDEFINED_VALUE
 
 
 #The actual evaluator
 class Evaluator:
     def __init__(self, error_handler):
+        self.environment = Environment(error_handler = error_handler)
         self.error_handler = error_handler
 
 
@@ -26,10 +27,44 @@ class Evaluator:
         elif isinstance(statement, Print):
             value = self.evaluate(statement.expression)
 
-            print(value)
+            if value is not UNDEFINED_VALUE:
+                print(value)
+
+
+        #For variable statements, we create the variable and print nothing.
+        elif isinstance(statement, Var):
+            value = None
+
+            #If given an initiali value, evaluate the value
+            if statement.initializer is not None:
+                value = self.evaluate(statement.initializer)
+
+            #If the initial value fails to be processed, skip adding the variable to the environment
+            if value is UNDEFINED_VALUE:
+                return
+
+            #Create a variable in the environment and give it a value, even if it's None.
+            self.environment.define(statement.name, value)
+
+
+        # We do something a bit different for blocks, nesting.
+        elif isinstance(statement, Block):
+            previous = self.environment
+
+            try:
+                self.environment = Environment(error_handler = self.error_handler, enclosing = previous)
+
+                for x in statement.statements:
+                    self.execute(x)
+
+            finally:
+                self.environment = previous
+
 
         else:
             self.error_handler.error("Unknown statement type detected")
+
+
     #Recursive evaluation. The recursiveness makes it work like post order traversal.
     def evaluate(self, expression):
 
@@ -45,6 +80,11 @@ class Evaluator:
         #Evaluate Unary
         if isinstance(expression, Unary):
             right = self.evaluate(expression.value)
+
+            #Edge case
+            if right is UNDEFINED_VALUE:
+                return UNDEFINED_VALUE
+
             return self.unary_eval(expression.operator, right)
 
 
@@ -52,7 +92,32 @@ class Evaluator:
         if isinstance(expression, Binary):
             left = self.evaluate(expression.left)
             right = self.evaluate(expression.right)
+
+            #Edge case
+            if left is UNDEFINED_VALUE or right is UNDEFINED_VALUE:
+                return UNDEFINED_VALUE
+
             return self.binary_eval(expression.operator, left, right)
+
+
+        #Making an assignment method allows us to change the variables values after they are created
+        if isinstance(expression, Assign):
+            value = self.evaluate(expression.value)
+
+            if value is UNDEFINED_VALUE:
+                return UNDEFINED_VALUE
+
+            if self.environment.assign(expression.name, value):
+                return value
+
+            # If the expression is an assign statement but the above doesn't work, return UNDEFINED
+            return UNDEFINED_VALUE
+
+
+        #Allows for accessing variables
+        if isinstance(expression, Variable):
+            return self.environment.get(expression.name)
+
 
         #If we get this far, report an error and prevent a runtime error
         else:

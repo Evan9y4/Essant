@@ -1,0 +1,30 @@
+
+// Uninitialized variables should be declared as None
+var apple;
+
+// Declare 'beans', which is 20.
+var beans = 20;
+
+
+print beans;
+
+// Detects that 'beans' is a pre-existing variable and reassigns the value, so beans should now be 30
+beans = 30;
+
+//cherry takes the value of beans and adds 10 to it, so this should print 40.
+var cherry = beans + 10;
+
+// giga equals 30 + 30 + 40 = 100
+var giga = beans + beans + cherry;
+
+print beans;
+print apple;
+print cherry;
+print giga;
+
+// expected output:
+// 20
+// 30
+// None
+// 40
+// 100

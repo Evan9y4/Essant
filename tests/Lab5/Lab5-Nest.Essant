@@ -1,0 +1,46 @@
+var a = "global a";
+var b = "global b";
+var c = "global c";
+{
+var a = "outer a";
+var b = "outer b";
+{
+var a = "inner a";
+print a;
+print b;
+print c;
+}
+print a;
+
+print b;
+print c;
+}
+print a;
+print b;
+print c;
+
+
+//Expected output:
+// inner a
+// outer b
+// global c
+// outer a
+// outer b
+// global c
+// global a
+// global b
+// global c
+
+
+// Reasoning: Essant stores it's variables in an environment, but it can also store environments inside an environment. It accesses stored environments via the 'enclosing' variable.
+// For blocks, Essant stores the older environment it was just in inside the newly made environemnt, so whenever you see {}, Essant creates a new environemnt and puts the "older" environments inside there.
+// This lets it define local variables, still have access to the global variables while not having them influence the global space!
+
+// To keep the following detail simple, imagine each bracket pair {} as it's own 'environment'. 
+// This isn't how it works in the code (it's properly explained above), but it's way easier to understand this one detail if you imagine it this way.
+
+// The one detail I wanna go over: At line 10, Essant has a global environment that contains an environment (referred to as outer by the variable names), and that environment contains it's own environment (inner)!
+// At line 10, Essant will search for the 'b' variable within the current environment (which is inner) and once it realizes it's not there, it will go to the environment containing this environment (outer) and look for it.
+// So essant won't immediately go to the global environment if it can't find a variable in a bracket, it will go down one by one until it finds that variable.
+
+// I am going over this because im not sure what output you expect from Line 10, do you expect it to say 'outer b' or 'global b'? Essant says 'outer b' (line 25) because of the prior explanation.
